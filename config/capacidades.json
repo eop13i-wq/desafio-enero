@@ -1,0 +1,13 @@
+{
+  "db": {
+    "rules": [
+      {"path": "", "read": "view", "write": "owner"},
+      {"path": "people", "read": "view", "write": "owner"},
+      {"path": "people/{self}", "read": "view", "write": "interact"},
+      {"path": "logs", "read": "view", "write": "owner"},
+      {"path": "logs/{self}", "read": "view", "write": "interact"}
+    ]
+  },
+  "user": {},
+  "assets": {}
+}

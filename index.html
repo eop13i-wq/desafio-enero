@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Desafíos entre amigos</title>
+<meta name="claude:search" content="Página de un grupo de amigos con dos desafíos de enero: 10.000 pasos diarios y una actividad de 40 minutos al día. Cada persona ingresa con su cuenta, anota su día y sube una captura o enlace como respaldo. Cada quien registra qué paga si no cumple. Muestra dos rankings con calendario, la apuesta, los respaldos y las bases, con diseño minimalista en escala de grises. También: reto de pasos, step challenge, tabla de posiciones.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#161616,#f0f0f0);--soft:light-dark(#5e5e5e,#adadad);--line:light-dark(#dcdcdc,#363636);--tint:light-dark(#f5f5f5,#1d1d1d);--mid:light-dark(#a6a6a6,#7a7a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:34px}h3{font-size:24px}p{margin:0}.w{max-width:1100px;margin:auto;padding-inline:16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.p{background:var(--ink);border-color:var(--ink);color:var(--bg)}button:disabled{opacity:.5;cursor:default}
+:focus-visible,.btn:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
+label{display:block;font-size:15px;font-weight:500}label.c{display:flex;gap:10px;align-items:center;min-height:44px}
+[hidden]{display:none!important}.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .w{padding-top:36px;padding-bottom:28px}
+h1{font-size:clamp(34px,6vw,46px)}#hsub{color:var(--soft);margin-top:8px;max-width:60ch}
+#kpi{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:20px}
+#kpi b{display:block;font:700 44px/1 "Barlow Condensed",sans-serif}#kpi small{font-size:24px}
+nav{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .w{display:flex;overflow-x:auto}nav a{flex:1 0 auto;text-align:center;padding:13px 8px;font-weight:600;color:var(--ink);text-decoration:none}
+#msg{background:var(--tint);border-bottom:1px solid var(--line)}#msg .w{padding-block:10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+main section{padding-block:32px 0}main section>*+*{margin-top:16px}main{padding-bottom:72px}
+</style>
+<header><div class="w"><h1>Enero: el que no cumple, paga</h1><p id="hsub">Dos desafíos del 1 al 31 de enero de 2027: 10.000 pasos diarios y una actividad de mínimo 40 minutos cada día.</p><div id="kpi"></div></div></header>
+<nav><div class="w"><a href="#mi-dia">Mi día</a><a href="#ranking">Ranking</a><a href="#respaldos">Respaldos</a><a href="#bases">Bases</a></div></nav>
+<div id="msg" hidden><div class="w"><span id="msgt"></span><button id="msgb"></button></div></div>
+<main class="w">
+<style>
+.box{border:1px solid var(--line);border-radius:8px;padding:20px}.box>*+*{margin-top:12px}
+.ph{display:flex;flex-wrap:wrap;gap:10px}.ph figure{margin:0;position:relative}
+.ph img{width:96px;height:120px;object-fit:cover;border-radius:8px;background:var(--line);display:block}
+.ph button.im{padding:0;border:0;background:none}.ph .x{position:absolute;right:4px;top:4px;width:44px;padding:0;background:var(--ink);color:var(--bg);border:0}
+.btn{display:inline-flex;align-items:center;position:relative}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.err{font-weight:600}
+</style>
+<section id="mi-dia"><h2 id="mt">Mi día</h2><div id="gate" class="box">Cargando…</div>
+<form id="jf" class="box" hidden><h3 id="jt">Ingresar al desafío</h3><p class="soft" id="jn">Tu cuenta de Claude es tu usuario: no hay otra clave. Solo tú y quien organiza pueden cambiar tus registros.</p>
+<div class="g"><label>Nombre o apodo<input id="j-name" maxlength="40" required autocomplete="off"></label><label>Reloj o app<select id="j-dev"></select></label></div>
+<label>Lo que pago cada vez que no cumpla<textarea id="j-pay" rows="2" maxlength="200" required placeholder="Describe qué pagas, cuánto y a quién"></textarea></label><p class="soft sm">El grupo lo verá. Lo debes por cada día no cumplido en cada desafío.</p>
+<label class="c"><input type="checkbox" id="j-steps" checked>Participo en 10.000 pasos diarios</label><label class="c"><input type="checkbox" id="j-min" checked>Participo en 40 minutos de actividad</label>
+<label class="c"><input type="checkbox" id="j-ok" required>Leí y acepto las bases</label>
+<div class="row"><button class="p" id="j-go">Ingresar</button><button type="button" id="j-no" hidden>Cancelar</button></div></form>
+<form id="df" class="box" hidden><div class="row" style="justify-content:space-between"><h3 id="dt"></h3><button type="button" id="d-prof">Editar mi perfil</button></div>
+<label id="whow" hidden>Anotar por<select id="d-who"></select></label>
+<div class="row"><button type="button" id="d-prev" aria-label="Día anterior">←</button><input type="date" id="d-date" aria-label="Fecha" style="width:170px" min="2027-01-01"><button type="button" id="d-next" aria-label="Día siguiente">→</button><span class="soft" id="d-day"></span></div>
+<div class="g"><label>Pasos del día<input id="d-steps" type="number" min="0" max="150000" inputmode="numeric" placeholder="10000"></label><label>Minutos de tu actividad<input id="d-min" type="number" min="0" max="1440" inputmode="numeric" placeholder="40"></label><label>Deporte<select id="d-sport"></select></label></div>
+<div><b>Respaldo</b><p class="soft">Captura de la app del reloj donde se vean la fecha y los datos. También sirve un enlace a la actividad. El grupo podrá verlo.</p></div>
+<div class="ph" id="d-ph"></div><div class="row"><span class="btn" id="d-filew"><span id="d-filet">Agregar captura</span><input type="file" id="d-file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Agregar captura"></span></div>
+<label>Enlace (opcional)<input id="d-link" type="url" maxlength="400" placeholder="https://" autocomplete="off"></label>
+<label class="c"><input type="checkbox" id="d-just">Día justificado por lesión o enfermedad</label>
+<p class="err" id="d-err" role="alert" hidden></p><button class="p" id="d-save" style="width:100%">Guardar mi día</button><p class="soft" id="d-st"></p></form>
+<details id="own" hidden><summary style="min-height:44px;cursor:pointer;color:var(--ink);font-weight:600">Opciones de quien organiza</summary><form id="of" class="box">
+<label>El que no cumple los pasos, paga<textarea id="o-steps" rows="2" maxlength="300"></textarea></label><label>El que no cumple la actividad, paga<textarea id="o-min" rows="2" maxlength="300"></textarea></label>
+<label class="c"><input type="checkbox" id="o-conf">El grupo confirmó lo que se paga</label><label class="c"><input type="checkbox" id="o-open">Dejar la inscripción abierta después del 3 de enero</label>
+<div class="row"><button class="p">Guardar opciones</button><button type="button" id="o-add">Agregar a alguien sin cuenta</button></div></form></details></section>
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
+.lb{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--ink)}
+.lb li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px 10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.pos{font-size:30px;color:var(--soft)}.nm{font-size:24px;overflow-wrap:anywhere}.sc{text-align:right}.sc .num{font-size:28px}
+.st{font-weight:600;font-size:14px}.st.bad{text-decoration:underline;text-underline-offset:3px}.st.ok{color:var(--soft)}.sm{font-size:14px}
+.cal{grid-column:1/-1;display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:3px;margin-top:4px}
+.cal i{height:20px;border-radius:2px;background:var(--tint)}.cal .ok,.key .ok{background:var(--ink)}.cal .miss,.key .miss{border:1px solid var(--ink);background:linear-gradient(to top right,transparent 42%,var(--ink) 43% 57%,transparent 58%)}.cal .just,.key .just{background:var(--mid)}.cal .pend,.key .pend{background:none;border:1px dashed var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.pay{background:var(--tint);border-radius:8px;padding:16px;margin-top:16px}.pay>*+*{margin-top:8px}
+</style>
+<section id="ranking"><h2>Ranking</h2><div class="two" id="rk"></div>
+<div class="key"><span><i class="ok"></i>Cumple</span><span><i class="miss"></i>No cumple</span><span><i class="just"></i>Justificado</span><span><i class="pend"></i>Pendiente</span></div>
+<div class="row"><button id="copyr">Copiar ranking para WhatsApp</button><button id="demo">Ver un ejemplo</button></div></section>
+<style>.ev{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:8px}ol.b{margin:0;padding-left:26px;max-width:72ch}ol.b li{padding:6px 0 6px 4px}
+dialog{border:0;border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);max-width:min(94vw,700px)}dialog::backdrop{background:#0008}dialog img{display:block;max-width:100%;max-height:76vh;margin:auto;border-radius:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:14px 16px;z-index:9}</style>
+<section id="respaldos"><h2>Respaldos del día</h2><div class="row"><button id="e-prev" aria-label="Respaldos del día anterior">←</button><b id="e-day"></b><button id="e-next" aria-label="Respaldos del día siguiente">→</button></div><div id="ev"></div></section>
+<section id="bases"><h2>Bases</h2><ol class="b" id="bl"></ol><button id="copyb">Copiar bases</button></section>
+</main><dialog id="dlg"><img id="dimg" alt="Respaldo ampliado"><button id="dx" style="width:100%;margin-top:10px">Cerrar</button></dialog><div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>(+n||0).toLocaleString('es-CL');
+const S='2027-01-01',F='2027-01-31',JOIN='2027-01-03',DEV=['Garmin','Coros','Suunto','Polar','Apple Watch o Salud','Samsung Health','Amazfit (Zepp)','Fitbit','Huawei','Xiaomi','Whoop','Strava','Otro'],SP=['Sin indicar','Trote','Trail','Caminata','Ciclismo','Natación','Fuerza','Yoga o movilidad','Fútbol','Otro'];
+const CH=[{k:'steps',id:'pasos-enero-2027',t:'10.000 pasos diarios',goal:10000,u:'pasos',stake:'Por definir'},{k:'min',id:'actividad-enero-2027',t:'Una actividad de 40 minutos',goal:40,u:'minutos',stake:'Por definir'}];
+let db=null,as=null,uid=null,owner=false,ready=false,idDone=false,slow=false,demo=false,busy=false,ups=0,real={people:{},logs:{},reviews:{},challenges:{}},D=real;
+let who=null,date='',ev='',dirty=false,photos=[],prof=null,oDirty=false;const got=new Set();
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>demo?'2027-01-18':iso(new Date()),add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const long=(s,o={weekday:'long',day:'numeric',month:'long'})=>new Date(s+'T12:00').toLocaleDateString('es-CL',o);
+const last=()=>today()<S?S:today()>F?F:today(),dd=d=>d.slice(8);
+const log=(p,d)=>D.logs[p]?.days?.[dd(d)],stake=c=>D.challenges[c.id]?.stake||c.stake,conf=()=>CH.every(c=>D.challenges[c.id]?.confirmed);
+const objected=(p,d)=>{const r=D.reviews[p]?.days?.[dd(d)];return!!r?.bad&&r.at>(log(p,d)?.at||'')};
+const openTill=(p,d)=>{const j=D.people[p]?.joined||S;return add(d>j?d:j,2)};
+function calc(c,p){const t=today(),r={days:[],done:0,just:0,total:0,streak:0,miss:0};
+ for(let d=S;d<=F;d=add(d,1)){const l=log(p,d),v=+l?.[c.k]||0,bad=objected(p,d);let s;if(!bad)r.total+=v;
+  s=d>t?'fut':l?.just&&!bad?'just':v>=c.goal&&!bad&&(l.photos?.length||l.link)?'ok':openTill(p,d)>=t?'pend':'miss';
+  if(s=='ok'){r.done++;r.streak++}else if(s=='just')r.just++;else if(s=='miss'){r.miss++;r.streak=0}
+  r.days.push({d,s})}
+ r.need=31-r.just;r.pays=r.miss>0;r.won=r.done>=r.need;return r}
+const pays=p=>D.people[p]?.pays||[],owes=(p,d=F)=>(pays(p).filter(x=>x.from<=d).pop()||pays(p)[0])?.text||'';
+const inCh=c=>Object.keys(D.people).filter(p=>D.people[p][c.k]);
+const rank=c=>inCh(c).map(p=>({p,f:D.people[p],r:calc(c,p)})).sort((a,b)=>b.r.done-a.r.done||b.r.total-a.r.total||b.r.streak-a.r.streak||a.f.name.localeCompare(b.f.name));
+const st=r=>r.pays?['bad','No cumple: paga']:r.won?['ok','Cumplió enero']:['ok',today()<S?'Aún no comienza':'Al día'];
+const bases=()=>[['Desafíos','Pasos: mínimo 10.000 pasos cada día. Actividad: una actividad deportiva de mínimo 40 minutos cada día. Son independientes.'],
+['Vigencia','Del 1 al 31 de enero de 2027, ambos incluidos: 31 días. Cada día va de 00:00 a 23:59, hora local de quien participa.'],
+['Inscripción','Abierta hasta el 3 de enero'+(D.challenges[CH[0].id]?.joinOpen?', extendida por quien organiza':'')+'. Cada persona ingresa con su propia cuenta y acepta estas bases. Quien entra después del 1 puede cargar los días anteriores con su respaldo.'],
+['Qué cuenta como pasos','El total del día que muestra la app del reloj o del teléfono, incluidos los entrenamientos. Se usa un solo dispositivo por día: no se suman dos.'],
+['Qué cuenta como actividad','Una sola actividad de 40 minutos o más en movimiento: trote, trail, caminata, ciclismo, natación, fuerza, yoga o movilidad. No se suman sesiones cortas. Una actividad suave también cuenta. Una misma salida sirve para ambos desafíos.'],
+['Respaldo','Cada día se carga con al menos una captura de la app, donde se vean la fecha y los datos, o con un enlace a la actividad. Sin respaldo, el día no cuenta.'],
+['Plazo','Hay plazo hasta el final del segundo día siguiente. Después el día se cierra y solo quien organiza puede corregirlo con el respaldo a la vista.'],
+['El que no cumple, paga','Quien falle la meta un solo día, sin justificación, paga. Se evalúa por separado en cada desafío, y pueden pagar varias personas o nadie.'],
+['Qué se paga',CH.map(c=>c.t+': '+stake(c).replace(/\.?$/,'.')).join(' ')+(conf()?'':' Es una propuesta: falta que el grupo la confirme.')+' Si pagan varios, se reparte por igual. Además, cada participante debe tener registrado en su perfil algo que pagar, detallado por sí mismo, y lo paga cada vez que pierda: una vez por cada día no cumplido en cada desafío. Sin ese registro no se puede participar. Si lo cambia, el cambio rige solo para los días siguientes.'],
+['Ranking','Va primero quien tenga más días cumplidos. Los empates se resuelven por el total acumulado y luego por la racha vigente.'],
+['Lesión o enfermedad','No se entrena lesionado ni enfermo por una apuesta. El día se marca como justificado: no suma al ranking ni obliga a pagar. No hace falta dar detalles médicos.'],
+['Revisión y juego limpio','Solo vale la actividad propia. Quien organiza puede objetar un respaldo que no corresponda: ese día no cuenta hasta que se corrija.'],
+['Dudas y cambios','Lo que no esté aquí se decide por mayoría. Las bases solo cambian si todas las personas inscritas están de acuerdo.']];
+const img=(id,a)=>`<button type="button" class="im" data-im="${E(id)}" aria-label="Ampliar respaldo"><img src="/_blob/${E(id)}" alt="${E(a)}" loading="lazy"></button>`;
+const safe=u=>/^https:\/\//i.test(u||'');
+function board(){
+ const n=Object.keys(D.people).length,t=today(),pay=new Set(CH.flatMap(c=>rank(c).filter(x=>x.r.pays).map(x=>x.p))).size,k=Math.round((new Date(t+'T12:00')-new Date(S+'T12:00'))/864e5)+1;
+ $('kpi').innerHTML=`<div><b>${k<1?'–':Math.min(k,31)}<small>/31</small></b>día de enero</div><div><b>${n}</b>participantes</div><div><b>${pay}</b>${pay==1?'paga':'pagan'}</div>`;
+ $('rk').innerHTML=CH.map(c=>{const R=rank(c),L=R.filter(x=>x.r.pays);return`<div><h3>${c.t}</h3>${R.length?`<ol class="lb">${R.map((x,i)=>{const[a,b]=st(x.r);return`<li><span class="num pos">${i+1}</span><div><div class="num nm">${E(x.f.name)}</div><span class="soft sm">${E(x.f.device)}${x.r.streak>1?` · racha de ${x.r.streak}`:''}</span></div><div class="sc"><div class="num">${x.r.done}/${x.r.need}</div><span class="st ${a}">${b}</span></div><div class="cal" role="img" aria-label="${x.r.done} días cumplidos, ${x.r.miss} no cumplidos, ${x.r.just} justificados">${x.r.days.map(y=>`<i class="${y.s}"></i>`).join('')}</div><span class="soft sm" style="grid-column:1/-1">${nf(x.r.total)} ${c.u} en total<br>Si no cumple, paga: ${E(owes(x.p)||'falta registrarlo')}</span></li>`}).join('')}</ol>`:`<p class="soft" style="margin-top:12px">${ready||demo?'Aún no se inscribe nadie. La primera persona en ingresar abre el ranking.':'Cargando…'}</p>`}
+ <div class="pay"><b>El que no cumple, paga</b><p>Para el grupo: ${E(stake(c))}</p><p>Y lo que registró cada participante, por cada día no cumplido.</p>${conf()||!ready?'':'<p class="sm">Propuesta: falta que el grupo la confirme.</p>'}${L.map(x=>`<label class="c"><input type="checkbox" data-paid="${E(x.p)}" data-c="${c.id}" ${D.challenges[c.id]?.paid?.[x.p]?'checked':''} ${owner&&!demo?'':'disabled'}>${E(x.f.name)}${D.challenges[c.id]?.paid?.[x.p]?': ya pagó':': debe pagar'}</label>${x.r.days.filter(y=>y.s=='miss').map(y=>{const k=!!D.challenges[c.id]?.own?.[x.p]?.[dd(y.d)];return`<label class="c" style="padding-left:32px"><input type="checkbox" data-own="${E(x.p)}" data-d="${dd(y.d)}" data-c="${c.id}" ${k?'checked':''} ${owner&&!demo?'':'disabled'}><span>${+dd(y.d)} de enero: ${E(owes(x.p,y.d)||'falta registrar qué paga')}${k?' (pagado)':''}</span></label>`}).join('')}`).join('')}</div></div>`}).join('');
+ $('bl').innerHTML=bases().map(([a,b])=>`<li><b>${a}.</b> ${E(b)}</li>`).join('')}
+function evidence(){if(!ev||ev>last())ev=last();$('e-day').textContent=long(ev);$('e-prev').disabled=ev<=S;$('e-next').disabled=ev>=last();
+ const P=Object.entries(D.people).filter(([p])=>log(p,ev)).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+ $('ev').innerHTML=P.map(([p,f])=>{const l=log(p,ev),o=objected(p,ev);return`<div class="ev"><div><span class="num nm">${E(f.name)}</span> ${o?'<span class="st bad">Respaldo objetado</span>':''}</div><span>${l.just?'Día justificado':[l.steps!=null?nf(l.steps)+' pasos':'',l.min!=null?nf(l.min)+' minutos':'',l.sport&&l.sport!=SP[0]?E(l.sport):''].filter(Boolean).join(' · ')}</span>${l.photos?.length?`<div class="ph">${l.photos.map(i=>img(i,'Respaldo de '+f.name)).join('')}</div>`:''}${safe(l.link)?`<a href="${E(l.link)}" target="_blank" rel="noopener" style="color:var(--ink);overflow-wrap:anywhere">Ver actividad enlazada</a>`:''}${owner&&!demo?`<div><button data-rev="${E(p)}" data-bad="${o?'':1}">${o?'Aceptar respaldo':'Objetar respaldo'}</button></div>`:''}</div>`}).join('')||'<p class="soft">Nadie ha cargado este día todavía.</p>'}
+const me=()=>D.people[uid];
+function thumbs(){$('d-ph').innerHTML=photos.map(i=>`<figure>${img(i,'Tu respaldo')}<button type="button" class="x" data-rm="${E(i)}" aria-label="Quitar captura">×</button></figure>`).join('');$('d-filet').textContent=ups?'Subiendo…':'Agregar captura';$('d-save').disabled=ups>0||busy;$('d-file').disabled=ups>0}
+function fill(){const l=log(who,date)||{};$('d-steps').value=l.steps??'';$('d-min').value=l.min??'';$('d-sport').value=l.sport||SP[0];$('d-link').value=l.link||'';$('d-just').checked=!!l.just;photos=[...(l.photos||[])];dirty=false;$('d-err').hidden=true}
+function mine(){
+ const gate=t=>{$('gate').hidden=!t;$('gate').textContent=t||''},t=today(),closed=t>JOIN&&!D.challenges[CH[0].id]?.joinOpen;
+ $('own').hidden=!owner||demo||!ready;if(!oDirty){$('o-steps').value=stake(CH[0]);$('o-min').value=stake(CH[1]);$('o-conf').checked=conf();$('o-open').checked=!!D.challenges[CH[0].id]?.joinOpen}
+ $('jf').hidden=$('df').hidden=true;
+ if(demo)return gate('En el ejemplo no se puede cargar información.');
+ if(!ready||!idDone)return gate(slow?'Los datos no responden todavía. Revisa tu conexión.':ready||!db?'Cargando tu usuario…':'Cargando…');
+ if(!uid&&!owner)return gate('Para ingresar, abre esta página con tu cuenta de Claude y con la invitación de editor que te envía quien organiza.');
+ if(me()&&!pays(uid).length&&!prof)load();
+ if(prof||(!me()&&!who)){if(!prof&&closed)return gate('La inscripción cerró el 3 de enero. Pide a quien organiza que la reabra.');gate('');$('jf').hidden=false;const g=prof=='guest',e=prof=='edit';$('jt').textContent=g?'Agregar a alguien sin cuenta':e?'Editar mi perfil':'Ingresar al desafío';$('jn').hidden=g;$('j-go').textContent=g?'Agregar':e?'Guardar perfil':'Ingresar';$('j-no').hidden=!prof||(e&&!pays(uid).length);return}
+ gate('');$('df').hidden=false;
+ const opt=Object.entries(D.people).filter(([p])=>p==uid||owner).sort((a,b)=>(b[0]==uid)-(a[0]==uid)||a[1].name.localeCompare(b[1].name));
+ if(!D.people[who]){who=opt[0]?.[0];dirty=false}
+ if(!date||date>last())date=last();
+ $('whow').hidden=opt.length<2;$('d-who').innerHTML=opt.map(([p,f])=>`<option value="${E(p)}">${E(f.name)}</option>`).join('');$('d-who').value=who;
+ $('dt').textContent='Hola, '+(me()?.name||'organizador');$('d-prof').hidden=!me();$('d-date').value=date;$('d-date').max=last();$('d-day').textContent=long(date);$('d-prev').disabled=date<=S;$('d-next').disabled=date>=last();
+ if(!dirty)fill();$('d-filew').hidden=!as;thumbs();
+ const shut=!owner&&openTill(who,date)<t||t<S;$('d-save').disabled=shut||ups>0||busy;
+ const l=log(who,date);$('d-st').textContent=t<S?'El desafío comienza el 1 de enero.':shut?'Este día ya se cerró. Pide a quien organiza que lo corrija con tu respaldo.':objected(who,date)?'Tu respaldo fue objetado. Corrígelo y vuelve a guardar.':l?'Este día ya está guardado. Puedes corregirlo.':''}
+function render(){board();evidence();mine();$('demo').hidden=demo||Object.keys(D.people).length>0;
+ const b=(x,y,f)=>{$('msg').hidden=!x;$('msgt').textContent=x||'';$('msgb').hidden=!y;$('msgb').textContent=y||'';$('msgb').onclick=f||null};
+ if(demo)b('Ejemplo con personas y datos inventados, situado en el 18 de enero.','Salir del ejemplo',()=>{demo=false;D=real;ev='';render()});
+ else if(ready&&!db)b('No se pudo abrir el registro compartido. Inicia sesión en Claude para verlo.');else if(slow)b('Los datos no responden todavía. Puede que falten registros recientes.');else b()}
+let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4500)};
+async function save(fn,ok){if(!db||demo)return false;if(busy){toast('Espera a que termine el guardado anterior.');return false}busy=true;try{await fn();toast(ok);return true}catch(e){toast(e?.code=='invalid_argument'?'Tu acceso no permite guardar. Pide a quien organiza que te invite como editor.':'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.');return false}finally{busy=false;render()}}
+const up=async(p,x)=>{const r=db.doc(p);(await r.get()).exists?await r.update(x):await r.set(x)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copiado. Pégalo en el chat del grupo.')}catch{toast('El navegador no permitió copiar.')}};
+async function shrink(f){const u=URL.createObjectURL(f);try{const i=new Image;i.src=u;await i.decode();const k=Math.min(1,1800/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,i.naturalWidth*k);c.height=Math.max(1,i.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return await new Promise((a,b)=>c.toBlob(z=>z?a(z):b(Error()),'image/jpeg',.85))}finally{URL.revokeObjectURL(u)}}
+$('j-dev').innerHTML=DEV.map(x=>`<option>${x}</option>`).join('');$('d-sport').innerHTML=SP.map(x=>`<option>${x}</option>`).join('');
+$('jf').onsubmit=async e=>{e.preventDefault();const name=$('j-name').value.trim(),g=prof=='guest',id=g?'inv-'+Date.now().toString(36):uid;if(!name)return;
+ if(!$('j-steps').checked&&!$('j-min').checked)return toast('Elige al menos un desafío.');
+ if(Object.entries(D.people).some(([p,f])=>p!=id&&f.name.toLowerCase()==name.toLowerCase()))return toast('Ya hay alguien con ese nombre. Agrega un apellido o apodo.');
+ const x={name,device:$('j-dev').value,steps:$('j-steps').checked,min:$('j-min').checked,joined:D.people[id]?.joined||today()},txt=$('j-pay').value.trim(),h=pays(id);if(!txt)return toast('Detalla qué pagas si no cumples.');
+ const from=h.length?add(today(),1):S;x.pays=h.length&&h[h.length-1].text==txt?h:[...h.filter(y=>y.from<from),{from,text:txt}];
+ if(await save(()=>db.doc('people/'+id).set(x),name+(g?' quedó en el desafío.':', ya estás en el desafío.'))){prof=null;$('jf').reset();who=id;dirty=false;render()}};
+$('j-no').onclick=()=>{prof=null;$('jf').reset();render()};
+const load=()=>{const f=me();prof='edit';$('j-pay').value=owes(uid);$('j-name').value=f.name;$('j-dev').value=f.device;$('j-steps').checked=f.steps;$('j-min').checked=f.min;$('j-ok').checked=true};$('d-prof').onclick=()=>{load();render()};
+$('o-add').onclick=()=>{prof='guest';$('jf').reset();render();$('jf').scrollIntoView({block:'center'})};
+$('df').oninput=e=>{if(/^d-(steps|min|sport|link|just)$/.test(e.target.id))dirty=true};
+const go=(d,w)=>{if(dirty||ups)return toast('Guarda tu día antes de cambiar.'),render();date=d<S?S:d>last()?last():d;if(w)who=w;render()};
+$('d-date').onchange=e=>go(e.target.value||date);$('d-prev').onclick=()=>go(add(date,-1));$('d-next').onclick=()=>go(add(date,1));$('d-who').onchange=e=>go(date,e.target.value);
+$('d-file').onchange=async e=>{const fs=[...e.target.files].slice(0,Math.max(0,6-photos.length));if(!fs.length&&e.target.files.length)toast('Máximo seis capturas por día.');e.target.value='';ups++;dirty=true;thumbs();
+ for(const f of fs){let b;try{b=await shrink(f)}catch{toast('No se pudo leer esa imagen. Prueba con una captura de pantalla.');continue}
+  try{photos.push((await as.upload(b,{type:'image/jpeg'})).id);thumbs()}catch(x){toast(x?.code=='quota_or_state'?'El panel se quedó sin espacio para capturas. Usa un enlace.':x?.code=='unsupported_type'?x.message:'No se pudo subir la captura. Inténtalo de nuevo.')}}
+ ups--;mine()};
+$('df').onsubmit=async e=>{e.preventDefault();const n=i=>$(i).value===''?null:+$(i).value,just=$('d-just').checked,link=$('d-link').value.trim(),steps=n('d-steps'),min=n('d-min'),
+ er=just?'':steps==null&&min==null?'Anota tus pasos o los minutos de tu actividad.':!photos.length&&!link?'Falta el respaldo: agrega una captura o un enlace.':'',e2=er||(link&&!safe(link)?'El enlace debe comenzar con https://':'');
+ $('d-err').hidden=!e2;$('d-err').textContent=e2;if(e2)return;
+ const w=who,d=date,old=log(w,d)?.photos||[],keep=[...photos];
+ if(await save(()=>up('logs/'+w,{days:{[dd(d)]:{steps,min,sport:$('d-sport').value,link,just,photos:keep,at:new Date().toISOString()}}}),'Día guardado con su respaldo.')){dirty=false;ev=d;render();for(const i of old)if(!keep.includes(i))as?.delete(i).catch(()=>{})}};
+$('of').oninput=()=>oDirty=true;
+$('of').onsubmit=async e=>{e.preventDefault();const c=$('o-conf').checked,v=[$('o-steps').value.trim(),$('o-min').value.trim()],o=$('o-open').checked;if(!v[0]||!v[1])return toast('Escribe qué se paga en cada desafío.');
+ if(await save(async()=>{for(const i of[0,1])await up('challenges/'+CH[i].id,{stake:v[i],confirmed:c,joinOpen:o})},'Opciones guardadas.')){oDirty=false;render()}};
+$('e-prev').onclick=()=>{ev=add(ev,-1);evidence()};$('e-next').onclick=()=>{ev=add(ev,1);evidence()};
+$('dx').onclick=()=>$('dlg').close();
+document.addEventListener('error',e=>{if(e.target.tagName=='IMG'&&e.target.alt)e.target.alt='Captura no disponible'},true);
+document.addEventListener('change',e=>{const a=e.target.dataset;if(a?.own)save(()=>up('challenges/'+a.c,{own:{[a.own]:{[a.d]:e.target.checked}}}),'Pago actualizado.');if(a?.paid)save(()=>up('challenges/'+a.c,{paid:{[a.paid]:e.target.checked}}),'Pago actualizado.')});
+document.addEventListener('click',e=>{const a=e.target.closest('button')?.dataset;if(!a)return;
+ if(a.im){$('dimg').src='/_blob/'+a.im;$('dlg').showModal()}
+ if(a.rm){const saved=(log(who,date)?.photos||[]).includes(a.rm);photos=photos.filter(x=>x!=a.rm);dirty=true;thumbs();if(!saved)as?.delete(a.rm).catch(()=>{})}
+ if(a.rev)save(()=>up('reviews/'+a.rev,{days:{[dd(ev)]:{bad:!!a.bad,at:new Date().toISOString()}}}),a.bad?'Respaldo objetado. Ese día no cuenta.':'Respaldo aceptado.')});
+$('copyr').onclick=()=>copy(`*Enero: el que no cumple, paga*\nAl ${long(today())}\n\n`+CH.map(c=>`*${c.t}*\n`+(rank(c).map((x,i)=>`${i+1}. ${x.f.name}: ${x.r.done} días (${st(x.r)[1].toLowerCase()}). Si no cumple, paga: ${owes(x.p)||'sin registrar'}`).join('\n')||'Sin inscritos')+`\nPago del grupo: ${stake(c)}`).join('\n\n'));
+$('copyb').onclick=()=>copy('*Bases: desafíos de enero*\n\n'+bases().map(([a,b],i)=>`${i+1}. *${a}.* ${b}`).join('\n\n'));
+$('demo').onclick=()=>{let s=7;const q=()=>(s=s*16807%2147483647)/2147483647,x={people:{},logs:{},reviews:{},challenges:real.challenges};
+ [['Cata','Garmin',1],['Nico','Coros',1],['Javi','Suunto',.9],['Pipe','Polar',.85]].forEach(([name,device,p],i)=>{const k='x'+i,days={};x.people[k]={name,device,steps:true,min:true,joined:S,pays:[{from:S,text:['Bebidas para todo el grupo','Un café a cada participante','Una docena de empanadas','El desayuno del domingo'][i]}]};for(let j=1;j<=(i==1?17:18);j++){const a=p==1||q()<p,b=p==1||q()<p;days[String(j).padStart(2,'0')]={steps:Math.round(a?10200+q()*8000:5000+q()*4000),min:Math.round(b?41+q()*50:q()*35),sport:SP[1+Math.floor(q()*6)],link:'https://www.strava.com',just:i==2&&j==9,at:'2027'}}x.logs[k]={days}});
+ demo=true;D=x;ev='';render();$('ranking').scrollIntoView()};
+async function connect(){const timer=setTimeout(()=>{slow=true;render()},10000);
+ const use=async n=>{try{return await window.claude?.use(n)||null}catch{return null}};
+ use('assets').then(x=>{as=x;render()});
+ use('user').then(async u=>{uid=await u?.id?.()||null;owner=await u?.isOwner?.()||false;idDone=true;render()});
+ db=await use('db');if(!db){clearTimeout(timer);ready=true;render();return}
+ for(const n of['people','logs','reviews','challenges'])db.collection(n).onSnapshot(s=>{real[n]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)got.add(n);if(got.size==4){clearTimeout(timer);slow=false;ready=true}render()},()=>{clearTimeout(timer);slow=true;render()})}
+const IDS=['j-name','j-pay','j-dev','j-steps','j-min','j-ok','d-steps','d-min','d-sport','d-link','d-just','o-steps','o-min','o-conf','o-open'],val=e=>e.type=='checkbox'?e.checked:e.value;
+function start(s){if(s?.v){for(const i of IDS)if(s.v[i]!=null)$(i).type=='checkbox'?$(i).checked=s.v[i]:$(i).value=s.v[i];({who,date,ev,dirty,photos,prof,oDirty}=s)}render();connect()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({who,date,ev,dirty,photos,prof,oDirty,v:Object.fromEntries(IDS.map(i=>[i,val($(i))]))}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
